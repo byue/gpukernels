@@ -16,12 +16,12 @@ CUDA_LIBRARY := $(CUDA_BUILD_DIR)/libkernels.so
 cuda: $(CUDA_LIBRARY)
 
 # Depend on the source directory so removing a kernel also triggers a relink.
-$(CUDA_LIBRARY): $(CUDA_EXPORT_SOURCES) $(CUDA_SOURCES) runner/export_elementwise.cuh $(abspath cuda)
+$(CUDA_LIBRARY): $(CUDA_EXPORT_SOURCES) $(CUDA_SOURCES) runner/export_kernel.cuh $(abspath cuda)
 	$(NVCC) -std=c++17 -arch=$(CUDA_ARCH) $(NVCCFLAGS) --shared -Xcompiler=-fPIC -Icuda -Irunner $(CUDA_EXPORT_SOURCES) -o $@
 
 $(CUDA_BUILD_DIR)/exports/%.export.cu: Makefile
 	@mkdir -p $(@D)
-	@printf '#include <export_elementwise.cuh>\n#include <%s.cu>\nEXPORT_ELEMENTWISE_KERNEL(%s)\n' '$*' '$*' > $@
+	@printf '#include <export_kernel.cuh>\n#include <%s.cu>\nEXPORT_KERNEL(%s)\n' '$*' '$*' > $@
 
 run-cuda: $(CUDA_LIBRARY)
 	$(PYTHON) -m runner --backend cuda --cuda-library "$<" "$(EXAMPLE)"
